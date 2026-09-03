@@ -1,5 +1,5 @@
 <!DOCTYPE html>
- <html lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,18 +56,22 @@
       color: #536070;
     }
 
-    .buttons a {
+    .buttons a,
+    .buttons button {
       display: inline-block;
       padding: 13px 22px;
       margin: 6px;
       border-radius: 8px;
       text-decoration: none;
       font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
     }
 
     .primary {
       background: #2563eb;
       color: white;
+      border: none;
     }
 
     .secondary {
@@ -122,6 +126,12 @@
       line-height: 1.5;
     }
 
+    .project-info {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #536070;
+    }
+
     .join {
       display: inline-block;
       margin-top: 18px;
@@ -130,6 +140,104 @@
       color: white;
       text-decoration: none;
       border-radius: 7px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* CREATE PROJECT */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.55);
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: white;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+
+    .modal-content h2 {
+      margin-bottom: 20px;
+    }
+
+    .close {
+      float: right;
+      font-size: 28px;
+      cursor: pointer;
+      color: #657080;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd3df;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .form-group textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .form-help {
+      font-size: 13px;
+      color: #657080;
+      margin-top: 5px;
+    }
+
+    .protection-box {
+      background: #f5f7fb;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .protection-box label {
+      display: block;
+      margin: 8px 0;
+      font-weight: normal;
+    }
+
+    .submit-project {
+      width: 100%;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #657080;
+      margin-top: 20px;
     }
 
     footer {
@@ -148,6 +256,11 @@
       nav a {
         margin-left: 8px;
         font-size: 14px;
+      }
+
+      .modal-content {
+        margin: 10px auto;
+        padding: 22px;
       }
     }
   </style>
@@ -174,22 +287,28 @@
 
     <div class="buttons">
       <a href="#projects" class="primary">Explore Projects</a>
-      <a href="#" class="secondary">Create Project</a>
+
+      <button
+        class="secondary"
+        onclick="openProjectForm()">
+        Create Project
+      </button>
     </div>
   </section>
 
   <section class="search">
     <input
       type="text"
+      id="searchInput"
       placeholder="Search projects or opportunities..."
-    >
+      oninput="searchProjects()">
   </section>
 
   <section class="projects" id="projects">
 
     <h2>Featured Projects</h2>
 
-    <div class="cards">
+    <div class="cards" id="projectCards">
 
       <div class="card">
         <h3>Technology Project</h3>
@@ -197,7 +316,15 @@
           Looking for people interested in technology
           and software development.
         </p>
-        <a href="#" class="join">View Project</a>
+
+        <div class="project-info">
+          Category: Technology
+        </div>
+
+        <button class="join"
+          onclick="alert('Project details coming soon!')">
+          View Project
+        </button>
       </div>
 
       <div class="card">
@@ -206,7 +333,15 @@
           Join a team working on creative ideas
           and innovative solutions.
         </p>
-        <a href="#" class="join">View Project</a>
+
+        <div class="project-info">
+          Category: Innovation
+        </div>
+
+        <button class="join"
+          onclick="alert('Project details coming soon!')">
+          View Project
+        </button>
       </div>
 
       <div class="card">
@@ -215,16 +350,580 @@
           Connect with people who want to create
           positive change in their communities.
         </p>
-        <a href="#" class="join">View Project</a>
+
+        <div class="project-info">
+          Category: Community
+        </div>
+
+        <button class="join"
+          onclick="alert('Project details coming soon!')">
+          View Project
+        </button>
       </div>
 
     </div>
 
+    <p id="emptyMessage" class="empty-message" style="display:none;">
+      No projects found.
+    </p>
+
   </section>
+
+
+  <!-- CREATE PROJECT MODAL -->
+
+  <div class="modal" id="projectModal">
+
+    <div class="modal-content">
+
+      <span class="close" onclick="closeProjectForm()">
+        &times;
+      </span>
+
+      <h2>Create Your Project</h2>
+
+      <form id="projectForm">
+
+        <div class="form-group">
+          <label for="projectName">
+            Project Name
+          </label>
+
+          <input
+            type="text"
+            id="projectName"
+            placeholder="Example: Solar Irrigation Project"
+            required>
+        </div>
+
+
+        <div class="form-group">
+          <label for="projectDescription">
+            Project Description
+          </label>
+
+          <textarea
+            id="projectDescription"
+            placeholder="Describe your project..."
+            required></textarea>
+        </div>
+
+
+        <div class="form-group">
+          <label for="projectCategory">
+            Category
+          </label>
+
+          <select id="projectCategory" required>
+            <option value="">Select category</option>
+            <option value="Technology">Technology</option>
+            <option value="Innovation">Innovation</option>
+            <option value="Agriculture">Agriculture</option>
+            <option value="Environment">Environment</option>
+            <option value="Education">Education</option>
+            <option value="Community">Community</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+
+        <div class="form-group">
+          <label for="skills">
+            Skills Needed
+          </label>
+
+          <input
+            type="text"
+            id="skills"
+            placeholder="Example: Programming, Electronics, Marketing">
+        </div>
+
+
+        <div class="form-group">
+          <label for="location">
+            Location
+          </label>
+
+          <input
+            type="text"
+            id="location"
+            placeholder="Example: Rwanda">
+        </div>
+
+
+        <div class="form-group">
+          <label for="funding">
+            Funding Needed (Optional)
+          </label>
+
+          <input
+            type="number"
+            id="funding"
+            placeholder="Example: 500000"
+            min="0">
+        </div>
+
+
+        <div class="protection-box">
+
+          <strong>🔐 Project Protection</strong>
+
+          <p class="form-help">
+            Choose who can see your project information.
+          </p>
+
+          <label>
+            <input
+              type="radio"
+              name="protection"
+              value="Public"
+              checked>
+            Public — everyone can see it
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="protection"
+              value="Limited">
+            Limited — show only basic information
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="protection"
+              value="Private">
+            Private — keep project hidden
+          </label>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="submit-project">
+          Create Project
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
 
   <footer>
     <p>© 2026 ProjectLink. Connect people. Build the future.</p>
   </footer>
 
+
+  <script>
+
+    /*
+      PROJECT DATA
+    */
+
+    let projects = JSON.parse(
+      localStorage.getItem("projectlinkProjects")
+    ) || [];
+
+
+    /*
+      OPEN CREATE PROJECT FORM
+    */
+
+    function openProjectForm() {
+
+      document.getElementById("projectModal").style.display = "block";
+
+    }
+
+
+    /*
+      CLOSE CREATE PROJECT FORM
+    */
+
+    function closeProjectForm() {
+
+      document.getElementById("projectModal").style.display = "none";
+
+    }
+
+
+    /*
+      CLOSE MODAL WHEN CLICKING OUTSIDE
+    */
+
+    window.onclick = function(event) {
+
+      const modal = document.getElementById("projectModal");
+
+      if (event.target === modal) {
+
+        closeProjectForm();
+
+      }
+
+    };
+
+
+    /*
+      CREATE PROJECT
+    */
+
+    document.getElementById("projectForm")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+
+        const name =
+          document.getElementById("projectName").value.trim();
+
+        const description =
+          document.getElementById("projectDescription").value.trim();
+
+        const category =
+          document.getElementById("projectCategory").value;
+
+        const skills =
+          document.getElementById("skills").value.trim();
+
+        const location =
+          document.getElementById("location").value.trim();
+
+        const funding =
+          document.getElementById("funding").value;
+
+        const protection =
+          document.querySelector(
+            'input[name="protection"]:checked'
+          ).value;
+
+
+        /*
+          CREATE PROJECT OBJECT
+        */
+
+        const newProject = {
+
+          id: Date.now(),
+
+          name: name,
+
+          description: description,
+
+          category: category,
+
+          skills: skills,
+
+          location: location,
+
+          funding: funding,
+
+          protection: protection,
+
+          createdAt: new Date().toLocaleString()
+
+        };
+
+
+        /*
+          ADD PROJECT
+        */
+
+        projects.unshift(newProject);
+
+
+        /*
+          SAVE PROJECT
+        */
+
+        localStorage.setItem(
+          "projectlinkProjects",
+          JSON.stringify(projects)
+        );
+
+
+        /*
+          SHOW PROJECT
+        */
+
+        renderProjects();
+
+
+        /*
+          RESET FORM
+        */
+
+        document.getElementById("projectForm").reset();
+
+
+        /*
+          CLOSE FORM
+        */
+
+        closeProjectForm();
+
+
+        /*
+          GO TO PROJECT SECTION
+        */
+
+        document.getElementById("projects")
+          .scrollIntoView({
+            behavior: "smooth"
+          });
+
+
+        alert("Project created successfully! 🚀");
+
+      });
+
+
+    /*
+      DISPLAY PROJECTS
+    */
+
+    function renderProjects(searchTerm = "") {
+
+      const container =
+        document.getElementById("projectCards");
+
+      const emptyMessage =
+        document.getElementById("emptyMessage");
+
+
+      /*
+        Keep the original demo projects
+      */
+
+      container.innerHTML = `
+
+        <div class="card">
+          <h3>Technology Project</h3>
+
+          <p>
+            Looking for people interested in technology
+            and software development.
+          </p>
+
+          <div class="project-info">
+            Category: Technology
+          </div>
+
+          <button class="join"
+            onclick="alert('Project details coming soon!')">
+            View Project
+          </button>
+        </div>
+
+
+        <div class="card">
+          <h3>Innovation Project</h3>
+
+          <p>
+            Join a team working on creative ideas
+            and innovative solutions.
+          </p>
+
+          <div class="project-info">
+            Category: Innovation
+          </div>
+
+          <button class="join"
+            onclick="alert('Project details coming soon!')">
+            View Project
+          </button>
+        </div>
+
+
+        <div class="card">
+          <h3>Community Project</h3>
+
+          <p>
+            Connect with people who want to create
+            positive change in their communities.
+          </p>
+
+          <div class="project-info">
+            Category: Community
+          </div>
+
+          <button class="join"
+            onclick="alert('Project details coming soon!')">
+            View Project
+          </button>
+        </div>
+
+      `;
+
+
+      /*
+        FILTER USER PROJECTS
+      */
+
+      const filteredProjects =
+        projects.filter(project => {
+
+          const text =
+            (
+              project.name +
+              " " +
+              project.description +
+              " " +
+              project.category +
+              " " +
+              project.skills
+            ).toLowerCase();
+
+          return text.includes(
+            searchTerm.toLowerCase()
+          );
+
+        });
+
+
+      /*
+        ADD USER PROJECTS
+      */
+
+      filteredProjects.forEach(project => {
+
+        const card =
+          document.createElement("div");
+
+        card.className = "card";
+
+
+        card.innerHTML = `
+
+          <h3>
+            ${escapeHTML(project.name)}
+          </h3>
+
+          <p>
+            ${escapeHTML(project.description)}
+          </p>
+
+          <div class="project-info">
+            <strong>Category:</strong>
+            ${escapeHTML(project.category)}
+          </div>
+
+          <div class="project-info">
+            <strong>Skills:</strong>
+            ${escapeHTML(project.skills || "Not specified")}
+          </div>
+
+          <div class="project-info">
+            <strong>Location:</strong>
+            ${escapeHTML(project.location || "Not specified")}
+          </div>
+
+          <div class="project-info">
+            <strong>Protection:</strong>
+            🔐 ${escapeHTML(project.protection)}
+          </div>
+
+          <button
+            class="join"
+            onclick="viewProject(${project.id})">
+            View Project
+          </button>
+
+        `;
+
+
+        container.appendChild(card);
+
+      });
+
+
+      /*
+        EMPTY SEARCH MESSAGE
+      */
+
+      if (
+        filteredProjects.length === 0 &&
+        searchTerm !== ""
+      ) {
+
+        emptyMessage.style.display = "block";
+
+      } else {
+
+        emptyMessage.style.display = "none";
+
+      }
+
+    }
+
+
+    /*
+      VIEW PROJECT
+    */
+
+    function viewProject(id) {
+
+      const project =
+        projects.find(p => p.id === id);
+
+      if (!project) return;
+
+
+      alert(
+        "Project: " + project.name +
+        "\n\n" +
+        "Description: " + project.description +
+        "\n\n" +
+        "Category: " + project.category +
+        "\n\n" +
+        "Protection: " + project.protection
+      );
+
+    }
+
+
+    /*
+      SEARCH PROJECTS
+    */
+
+    function searchProjects() {
+
+      const searchTerm =
+        document.getElementById("searchInput").value;
+
+      renderProjects(searchTerm);
+
+    }
+
+
+    /*
+      SECURITY:
+      Prevent user-entered HTML from being executed.
+    */
+
+    function escapeHTML(text) {
+
+      const div =
+        document.createElement("div");
+
+      div.textContent = text;
+
+      return div.innerHTML;
+
+    }
+
+
+    /*
+      LOAD PROJECTS WHEN PAGE OPENS
+    */
+
+    renderProjects();
+
+  </script>
+
 </body>
-</html>
+         </html>
